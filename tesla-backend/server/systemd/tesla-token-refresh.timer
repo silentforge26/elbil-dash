@@ -1,0 +1,11 @@
+[Unit]
+Description=Tesla OAuth token refresh schedule (every 6h)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=6h
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target

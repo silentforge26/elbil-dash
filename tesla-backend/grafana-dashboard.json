@@ -1,0 +1,209 @@
+{
+  "title": "Tesla Dashboard — API ops & cost",
+  "uid": "tesla-ops",
+  "tags": ["tesla", "ops", "cost"],
+  "schemaVersion": 38,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "vehicle_id",
+        "type": "query",
+        "datasource": "Prometheus",
+        "query": "label_values(tesla_api_calls_total, vehicle_id)",
+        "includeAll": true,
+        "multi": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Estimated cost — last 24h",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "sum(increase(tesla_estimated_cost_eur_total[24h]))",
+          "legendFormat": "EUR"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Active streaming vehicles",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "count(rate(tesla_telemetry_msgs_total[5m]) > 0)",
+          "legendFormat": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Commands sent / min",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "sum(rate(tesla_api_calls_total{type=~\"command.*\"}[5m])) * 60",
+          "legendFormat": "cmd/min"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Throttled vehicles",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "sum(tesla_throttle_active)",
+          "legendFormat": "throttled"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Cost rate by type",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (type) (rate(tesla_estimated_cost_eur_total[5m])) * 3600",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "currencyEUR", "custom": { "stacking": { "mode": "normal" } } }
+      }
+    },
+    {
+      "id": 11,
+      "title": "API call rate (per type)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (type) (rate(tesla_api_calls_total[5m]))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Top 10 vehicles by 24h spend",
+      "type": "table",
+      "datasource": "Postgres",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "rawSql": "SELECT vid, ROUND(SUM(cost_total_eur)::numeric, 4) AS spend_eur, SUM(telemetry_msgs) AS msgs, SUM(commands_sent) AS commands FROM vehicle_api_metrics WHERE day >= CURRENT_DATE - INTERVAL '1 day' GROUP BY vid ORDER BY spend_eur DESC LIMIT 10",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Vehicles approaching budget cap",
+      "type": "table",
+      "datasource": "Postgres",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "rawSql": "SELECT m.vid, ROUND(SUM(m.cost_total_eur)::numeric, 4) AS month_spend, u.budget_eur_mo AS soft_cap, ROUND((SUM(m.cost_total_eur) / u.budget_eur_mo * 100)::numeric, 1) AS pct_used FROM vehicle_api_metrics m JOIN vehicles v ON v.vid = m.vid JOIN users u ON u.id = v.user_id WHERE m.day >= date_trunc('month', CURRENT_DATE) GROUP BY m.vid, u.budget_eur_mo HAVING SUM(m.cost_total_eur) > 0.5 * u.budget_eur_mo ORDER BY pct_used DESC LIMIT 20",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Telemetry msg rate per vehicle (top 20)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "topk(20, sum by (vehicle_id) (rate(tesla_telemetry_msgs_total[5m])))",
+          "legendFormat": "{{vehicle_id}}"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Command errors by type",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (type, error_code) (rate(tesla_command_errors_total[5m]))",
+          "legendFormat": "{{type}} / {{error_code}}"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "API latency p95 (per type)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 28, "w": 12, "h": 7 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (type, le) (rate(tesla_api_latency_seconds_bucket[5m])))",
+          "legendFormat": "{{type}} p95"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "id": 41,
+      "title": "Wake events / hour",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "x": 12, "y": 28, "w": 12, "h": 7 },
+      "targets": [
+        {
+          "expr": "sum(rate(tesla_wake_events_total[10m])) * 3600",
+          "legendFormat": "wakes/h"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "host": "0.0.0.0",
+  "port": 4443,
+  "status_port": 8080,
+  "log_level": "info",
+  "json_log_enable": true,
+  "namespace": "tesla",
+  "reliable_ack": true,
+  "tls": {
+    "server_cert": "/opt/tesla-backend/certs/fullchain.pem",
+    "server_key": "/opt/tesla-backend/certs/privkey.pem"
+  },
+  "records": {
+    "alerts": ["logger"],
+    "errors": ["logger"],
+    "V": ["logger"]
+  },
+  "logger": {
+    "verbose": false
+  }
+}
