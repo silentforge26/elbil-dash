@@ -1,0 +1,96 @@
+<svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+  <!-- bakgrunn -->
+  <rect width="600" height="600" fill="#0b0d12"/>
+
+  <!-- skygger / dramatiske striper bak -->
+  <g opacity="0.15">
+    <path d="M 0 0 L 600 100 L 600 0 Z" fill="#ff3030"/>
+    <path d="M 0 600 L 600 500 L 600 600 Z" fill="#ff3030"/>
+  </g>
+
+  <!-- "ADGANG NEKTET" rød tag øverst -->
+  <rect x="120" y="40" width="360" height="60" rx="8" fill="#aa1010" stroke="#ff5c5c" stroke-width="3"/>
+  <text x="300" y="83" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" font-weight="900" fill="#fff" letter-spacing="3">FEIL PIN</text>
+
+  <!-- skuldre / hals -->
+  <path d="M 130 590 Q 130 480 200 460 L 400 460 Q 470 480 470 590 Z" fill="#3a5a28"/>
+  <path d="M 250 470 L 350 470 L 350 510 L 250 510 Z" fill="#2a4220"/>
+
+  <!-- ogre-hode (egg-formet) -->
+  <ellipse cx="300" cy="310" rx="180" ry="200" fill="#5a8a3a"/>
+
+  <!-- pannelinjer (rynker) -->
+  <path d="M 200 175 Q 240 170 290 180" stroke="#3a5a28" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M 310 180 Q 360 170 400 175" stroke="#3a5a28" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M 230 200 Q 300 195 370 200" stroke="#3a5a28" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- skygge under hode -->
+  <ellipse cx="300" cy="445" rx="170" ry="25" fill="#4a7530" opacity="0.6"/>
+
+  <!-- ører -->
+  <path d="M 110 290 Q 80 305 95 350 Q 115 360 130 340 Z" fill="#5a8a3a"/>
+  <path d="M 490 290 Q 520 305 505 350 Q 485 360 470 340 Z" fill="#5a8a3a"/>
+  <ellipse cx="105" cy="320" rx="8" ry="14" fill="#3a5a28"/>
+  <ellipse cx="495" cy="320" rx="8" ry="14" fill="#3a5a28"/>
+
+  <!-- horn -->
+  <path d="M 175 175 Q 145 130 165 95 Q 190 130 195 175 Z" fill="#c8a878" stroke="#7a5a30" stroke-width="3"/>
+  <path d="M 425 175 Q 455 130 435 95 Q 410 130 405 175 Z" fill="#c8a878" stroke="#7a5a30" stroke-width="3"/>
+
+  <!-- sinte øyenbryn -->
+  <path d="M 180 245 L 270 275" stroke="#1a1a1a" stroke-width="18" stroke-linecap="round"/>
+  <path d="M 420 245 L 330 275" stroke="#1a1a1a" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- øyne (hvite) -->
+  <ellipse cx="220" cy="305" rx="32" ry="26" fill="#fff5e0"/>
+  <ellipse cx="380" cy="305" rx="32" ry="26" fill="#fff5e0"/>
+
+  <!-- øye-skygge -->
+  <path d="M 188 290 Q 220 280 252 290" stroke="#1a1a1a" stroke-width="3" fill="none" opacity="0.4"/>
+  <path d="M 348 290 Q 380 280 412 290" stroke="#1a1a1a" stroke-width="3" fill="none" opacity="0.4"/>
+
+  <!-- pupiller (små = ekstra sinte) -->
+  <circle cx="220" cy="308" r="10" fill="#1a1a1a"/>
+  <circle cx="380" cy="308" r="10" fill="#1a1a1a"/>
+
+  <!-- glans i øynene (gir liv) -->
+  <circle cx="217" cy="304" r="3" fill="#fff"/>
+  <circle cx="377" cy="304" r="3" fill="#fff"/>
+
+  <!-- arr over venstre øye -->
+  <path d="M 165 220 L 210 280" stroke="#3a5a28" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 175 240 L 195 240" stroke="#2a4220" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 195 260 L 213 260" stroke="#2a4220" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- nese (knubbete) -->
+  <ellipse cx="300" cy="365" rx="35" ry="28" fill="#4a7530"/>
+  <ellipse cx="288" cy="378" rx="5" ry="7" fill="#1a1a1a"/>
+  <ellipse cx="312" cy="378" rx="5" ry="7" fill="#1a1a1a"/>
+  <path d="M 282 348 Q 300 340 318 348" stroke="#3a5a28" stroke-width="2" fill="none"/>
+
+  <!-- sint munn -->
+  <path d="M 215 425 Q 260 380 300 405 Q 340 380 385 425" fill="#2a1010"/>
+  <path d="M 215 425 Q 300 460 385 425" fill="#1a0808"/>
+
+  <!-- tenner (uregelmessige, gulaktige) -->
+  <polygon points="230,420 240,440 250,420" fill="#e8d878"/>
+  <polygon points="255,418 265,448 275,418" fill="#e8d878"/>
+  <polygon points="280,418 290,440 300,418" fill="#e8d878"/>
+  <polygon points="305,418 315,448 325,418" fill="#e8d878"/>
+  <polygon points="330,418 340,442 350,418" fill="#e8d878"/>
+  <polygon points="355,418 365,440 375,418" fill="#e8d878"/>
+
+  <!-- hugg-tenner (hovedfanger) -->
+  <polygon points="195,408 200,455 215,420" fill="#fff5e0" stroke="#aaa080" stroke-width="2"/>
+  <polygon points="405,408 400,455 385,420" fill="#fff5e0" stroke="#aaa080" stroke-width="2"/>
+
+  <!-- vorter på kinn -->
+  <circle cx="170" cy="370" r="6" fill="#3a5a28"/>
+  <circle cx="172" cy="372" r="2" fill="#1a1a1a"/>
+  <circle cx="430" cy="395" r="5" fill="#3a5a28"/>
+  <circle cx="432" cy="397" r="2" fill="#1a1a1a"/>
+
+  <!-- bunntekst -->
+  <text x="300" y="555" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#ff5c5c" letter-spacing="2">SESJON NULLSTILT</text>
+  <text x="300" y="580" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#9ca3b3">Kontakt eier hvis du har spørsmål</text>
+</svg>

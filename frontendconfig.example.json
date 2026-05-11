@@ -1,0 +1,37 @@
+{
+  "_doc": "FRONTEND-KONFIGURASJON — kopier denne til 'frontendconfig.json' og fyll inn dine egne verdier. Verdiene injiseres i tesla-dash.html ved deploy-tid (sed-substitusjon i scripts/deploy-frontend.sh) og blir tilgjengelig som window.CONFIG i klient-runtime.",
+
+  "vehicle": {
+    "name": "<navnet-du-bruker-på-bilen>",
+    "_name_note": "Vises i header. F.eks. 'My Tesla', 'Min X', etc.",
+    "original_range_km": 455,
+    "_original_range_note": "Original 'Typical'-rekkevidde fra ny bil i km. Brukes til SoH-beregning. 2017 X 100D ≈ 455 km, andre modeller varierer.",
+    "original_usable_kwh": 95,
+    "_original_usable_kwh_note": "Original brukbar batterikapasitet i kWh. Brukes til kapasitet-SoH. 100D ≈ 95 kWh, 90D ≈ 85, 85D ≈ 81, Long Range ≈ 80."
+  },
+
+  "ui": {
+    "locale": "nb-NO",
+    "_locale_note": "BCP-47 språkkode. UI er på norsk i original-prosjektet — bytte krever oversettelse av strenger i koden.",
+    "timezone": "Europe/Oslo",
+    "_timezone_note": "IANA timezone-navn. Brukes til alle dato/tid-grupperinger.",
+    "currency": "NOK",
+    "currency_label": "kr"
+  },
+
+  "external": {
+    "fotoboks_cdn": "<URL-til-din-fotoboks-cdn>",
+    "_fotoboks_cdn_note": "Samme som backend-config. Brukes til å hente kart-data om fotobokser.",
+    "leaflet_unpkg": "https://unpkg.com",
+    "osm_tile_url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "osm_attribution": "© OpenStreetMap-bidragsytere",
+    "osm_subdomains": "abc"
+  },
+
+  "paths": {
+    "api_base": "/ELBil/api",
+    "oauth_begin": "/ELBil/oauth-begin",
+    "service_worker": "/ELBil/sw.js",
+    "_paths_note": "Hvis du endrer 'ELBil' til noe annet, må alle disse stiene + backend-rutene + CloudFront-behaviors oppdateres tilsvarende."
+  }
+}

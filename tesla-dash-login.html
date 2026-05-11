@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>ELBil</title>
+<style>
+:root {
+  --bg: #0b0d12;
+  --panel: #11141b;
+  --panel-2: #181c25;
+  --border: #232733;
+  --text: #e5e9f0;
+  --text-dim: #9ca3b3;
+  --text-faint: #5a6273;
+  --warn: #ff5c5c;
+  --regen: #2dd47e;
+  --r-md: 10px;
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%; margin: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+body { display: flex; align-items: center; justify-content: center; }
+
+.screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.screen[hidden] { display: none; }
+.title { font-size: 22px; color: var(--text); letter-spacing: 0.5px; }
+
+.dots { display: flex; gap: 14px; height: 18px; }
+.dot {
+  width: 14px; height: 14px;
+  border: 2px solid var(--text-faint); border-radius: 50%;
+  transition: background 120ms, border-color 120ms;
+}
+.dot.filled { background: var(--text); border-color: var(--text); }
+
+.pad { display: grid; grid-template-columns: repeat(3, 96px); grid-auto-rows: 96px; gap: 12px; }
+.pad button {
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  font: inherit; font-size: 28px;
+  font-feature-settings: "tnum" 1;
+  cursor: pointer;
+  transition: background 80ms, transform 80ms;
+  user-select: none;
+}
+.pad button:active { background: var(--panel-2); transform: scale(0.97); }
+.pad button[data-action] { color: var(--text-dim); font-size: 22px; }
+.pad button.empty { visibility: hidden; pointer-events: none; }
+
+.error { color: var(--warn); font-size: 14px; min-height: 18px; }
+.recover { font-size: 12px; color: var(--text-faint); }
+.recover a { color: var(--text-dim); text-decoration: none; }
+.locked .pad { opacity: 0.4; pointer-events: none; }
+
+.enroll-form { max-width: 340px; width: 90%; text-align: center; }
+.enroll-form input {
+  width: 100%; padding: 10px 12px; margin-top: 8px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font: inherit;
+}
+.enroll-form button {
+  margin-top: 14px; padding: 10px 24px;
+  background: var(--regen); color: #06140c; border: 0; border-radius: 8px;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .pad button { width: 64px; height: 64px; font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PIN-flyt -->
+<div id="pin-flow" class="screen">
+  <div class="title">ELBil — PIN</div>
+  <div class="dots" id="pin-dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="pad" id="pin-pad">
+    <button data-digit="1">1</button>
+    <button data-digit="2">2</button>
+    <button data-digit="3">3</button>
+    <button data-digit="4">4</button>
+    <button data-digit="5">5</button>
+    <button data-digit="6">6</button>
+    <button data-digit="7">7</button>
+    <button data-digit="8">8</button>
+    <button data-digit="9">9</button>
+    <button class="empty"></button>
+    <button data-digit="0">0</button>
+    <button data-action="back">←</button>
+  </div>
+  <div class="error" id="pin-error"></div>
+  <div class="recover">Glemt PIN? <a href="/ELBil/oauth-begin">Logg inn med Tesla</a></div>
+</div>
+
+<!-- Enrollment-flyt -->
+<div id="enroll-flow" class="screen enroll-form" hidden>
+  <div class="title">Registrer enhet</div>
+  <div style="font-size:13px;color:var(--text-dim);line-height:1.5;">
+    Logg inn på en eksisterende enhet → Drift-tab → "Legg til ny enhet" for å generere en Autorisasjon-ID.
+  </div>
+  <input id="enroll-name" type="text" maxlength="60" placeholder="Enhetsnavn (f.eks. iPhone)" autocomplete="off">
+  <input id="enroll-code" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Autorisasjon-ID">
+  <input id="enroll-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="PIN">
+  <button id="enroll-submit">Registrer</button>
+  <div class="error" id="enroll-error"></div>
+</div>
+
+<script>
+const APP_PATH = '/ELBil/app';
+
+(async () => {
+  // Sjekk status FØR vi viser PIN-pad. Ukjente enheter får aldri se PIN-feltet.
+  try {
+    const r = await fetch('/ELBil/api/auth-status', { credentials: 'same-origin' });
+    if (r.ok) {
+      const auth = await r.json();
+      if (auth.session_valid) { window.location.href = APP_PATH; return; }
+      if (!auth.device_known) switchToEnroll();
+    }
+  } catch {}
+
+  let pin = '';
+  const dots = document.querySelectorAll('#pin-dots .dot');
+  const errorEl = document.getElementById('pin-error');
+  const updateDots = () => dots.forEach((d, i) => d.classList.toggle('filled', pin.length >= 6 || i < pin.length));
+
+  const submit = async () => {
+    try {
+      const r = await fetch('/ELBil/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin', body: JSON.stringify({ pin }),
+      });
+      if (r.ok) { window.location.href = APP_PATH; return; }
+      const data = await r.json().catch(() => ({}));
+      // Ogar-signal fra backend = 3+ feilforsøk. Vis overlay og redirect.
+      if (data.ogar) { showOgar(); return; }
+      // 401 uten ogar = device-cookie utløp midt i flow → bytt til enroll-flyt
+      if (r.status === 401 && !data.lockedFor) {
+        // Hvis vi fortsatt har < 3 feil, fortsett som "Feil PIN"
+        if (r.status === 403) { switchToEnroll(); return; }
+      }
+      if (r.status === 429 && data.lockedFor) {
+        document.body.classList.add('locked');
+        errorEl.textContent = `Låst i ${Math.ceil(data.lockedFor / 60)} min`;
+      } else {
+        errorEl.textContent = 'Feil PIN';
+        setTimeout(() => { if (errorEl) errorEl.textContent = ''; }, 2000);
+      }
+    } catch {
+      errorEl.textContent = 'Nettverksfeil';
+    }
+    pin = '';
+    updateDots();
+  };
+
+  document.querySelectorAll('#pin-pad button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset.digit;
+      const a = btn.dataset.action;
+      if (a === 'back') pin = pin.slice(0, -1);
+      else if (d && pin.length < 6) pin += d;
+      updateDots();
+      if (pin.length === 6) submit();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('enroll-flow').hidden === false) return;
+    if (/^[0-9]$/.test(e.key) && pin.length < 6) {
+      pin += e.key; updateDots();
+      if (pin.length === 6) submit();
+    } else if (e.key === 'Backspace') {
+      pin = pin.slice(0, -1); updateDots();
+    }
+  });
+})();
+
+function switchToEnroll() {
+  document.getElementById('pin-flow').hidden = true;
+  document.getElementById('enroll-flow').hidden = false;
+  document.getElementById('enroll-code').focus();
+}
+
+// Ogar-overlay: vises ved 3+ feil PIN på login eller 1 feil PIN på step-up.
+// Etter 5 sek (eller ved klikk) lastes siden på nytt — bruker må starte på nytt.
+function showOgar() {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:#0b0d12;z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+  ov.innerHTML = '<img src="/ELBil/Ogar.svg" style="max-width:90vw;max-height:90vh;" alt="Ogar"/>';
+  ov.onclick = () => window.location.reload();
+  document.body.appendChild(ov);
+  setTimeout(() => window.location.reload(), 5000);
+}
+
+document.getElementById('enroll-submit').addEventListener('click', async () => {
+  const code = (document.getElementById('enroll-code')?.value || '').trim();
+  const pinVal = (document.getElementById('enroll-pin')?.value || '').trim();
+  const name = (document.getElementById('enroll-name')?.value || '').trim() || 'Ukjent enhet';
+  const errEl = document.getElementById('enroll-error');
+  if (!/^\d+$/.test(code) || !/^\d+$/.test(pinVal)) {
+    errEl.textContent = 'Ugyldig format. Sjekk inntastingen.';
+    return;
+  }
+  errEl.textContent = 'Verifiserer …';
+  try {
+    const r = await fetch('/ELBil/api/enroll', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin', body: JSON.stringify({ code, pin: pinVal, name }),
+    });
+    if (r.ok) { window.location.href = APP_PATH; return; }
+    const data = await r.json().catch(() => ({}));
+    const reasons = {
+      invalid_code_format: 'Ugyldig kodeformat',
+      invalid_pin: 'Feil PIN',
+      code_not_found: 'Kode finnes ikke',
+      code_already_used: 'Koden er brukt',
+      code_expired: 'Koden er utløpt',
+    };
+    errEl.textContent = reasons[data.reason] || 'Innrullering feilet';
+  } catch {
+    errEl.textContent = 'Nettverksfeil';
+  }
+});
+</script>
+</body>
+</html>
